@@ -35,19 +35,19 @@ Available models in the model picker. The list depends on your account and may c
 
 ### Requirements and installation
 
-Use Node.js ≥24.9 and DSH **0.2.1-rc.5**, **0.2.2-alpha.2**, or **0.2.2-rc.1**. This version targets profiles based on `dsh-base`, including Web, Desktop and headless; other DSH versions are rejected by its compatibility declaration. You need a ChatGPT account eligible for SIWC plan usage, with plan usage granted during authorization. Browser sign-in and model discovery have been verified with a real account. Real-account inference remains unverified.
+Use DSH **0.3.0-rc.1**. Desktop includes its runtime; the CLI requires Node.js `^24.22.3 || >=26.13.1`. This version targets profiles based on `dsh-base`, including Web, Desktop and headless; other DSH versions are rejected by its compatibility declaration. You need a ChatGPT account eligible for SIWC plan usage, with plan usage granted during authorization. Browser sign-in and model discovery have been verified with a real account. Real-account inference remains unverified.
 
-Download the prebuilt package from [GitHub Releases](https://github.com/yossi-lee/dsh-chatgpt-plan/releases/tag/v0.1.4) and install it without a build step:
+Download the prebuilt package from [GitHub Releases](https://github.com/yossi-lee/dsh-chatgpt-plan/releases/tag/v0.1.5) and install it without a build step:
 
 ```sh
-curl -fL https://github.com/yossi-lee/dsh-chatgpt-plan/releases/download/v0.1.4/dsh-chatgpt-plan-0.1.4.tgz -o dsh-chatgpt-plan-0.1.4.tgz
-dsh plugin --profile web add ./dsh-chatgpt-plan-0.1.4.tgz
+curl -fL https://github.com/yossi-lee/dsh-chatgpt-plan/releases/download/v0.1.5/dsh-chatgpt-plan-0.1.5.tgz -o dsh-chatgpt-plan-0.1.5.tgz
+dsh plugin --profile web add ./dsh-chatgpt-plan-0.1.5.tgz
 dsh web --no-open
 ```
 
 Restart an already running DSH after installation. GitHub source archives do not contain built code; use the release `.tgz` for installation.
 
-In Desktop, install the local `.tgz` or its release download URL through the plugin manager, then restart Desktop. Use 0.1.4 for DSH 0.2.2-rc.1. Version 0.1.3 supports the two older versions above; 0.1.2 supports only DSH 0.2.2-alpha.2. Do not disable compatibility checks.
+In Desktop, install the local `.tgz` or its release download URL through the plugin manager, then restart Desktop. Stay on [plugin 0.1.4](https://github.com/yossi-lee/dsh-chatgpt-plan/releases/tag/v0.1.4) for DSH 0.2.1-rc.5, 0.2.2-alpha.2 or 0.2.2-rc.1. Do not disable compatibility checks.
 
 From this checkout, install the built plugin into a CLI-managed profile:
 
@@ -65,7 +65,7 @@ For distribution without a source checkout, build and pack the plugin:
 
 ```sh
 npm pack
-dsh plugin --profile web add /absolute/path/to/dsh-chatgpt-plan-0.1.4.tgz
+dsh plugin --profile web add /absolute/path/to/dsh-chatgpt-plan-0.1.5.tgz
 ```
 
 This package is not published to npm. The tarball contains built Host and browser code and requires no installation-time build. Removing the plugin with `dsh plugin --profile web remove dsh-chatgpt-plan` removes its bundle layer; credential records remain in the DSH store.
@@ -158,3 +158,5 @@ The package and display name changed from `dsh-codex-plan` / Codex plan to `dsh-
 Version 0.1.3 adds DSH 0.2.1-rc.5 support. Development dependencies target that older release; the test suite and built-package install/tool/session-recovery checks pass against it. The installed Desktop runtime also passes browser account-card mount and sign-in start/cancel checks. Catalog invalidation uses credential events shared by both supported releases.
 
 Version 0.1.4 adds DSH 0.2.2-rc.1 compatibility while retaining support for older versions. No runtime code changes are needed. Type checking and all 23 tests pass with both 0.2.1-rc.5 and 0.2.2-rc.1 dependencies. The CLI bundled with the installed 0.2.2-rc.1 Desktop also passes tarball installation, tool execution, and session resume after a process restart. The new Desktop UI and real-account inference remain unverified.
+
+Version 0.1.5 targets DSH 0.3.0-rc.1. It uses the new LLM error API to preserve provider-specific codes, HTTP status and refresh delays, and imports UI primitives from their client entry point for React 19. The provider ID and stored credentials are unchanged. To verify the release tarball from a packaged Desktop session, run `npm run verify:dsh -- ./dsh-chatgpt-plan-0.1.5.tgz`.

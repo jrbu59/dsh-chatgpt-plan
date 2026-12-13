@@ -65,7 +65,7 @@ it('reports unconfirmed remote revocation while removing local tokens', async ()
 
 it.each(['iso', 'seconds'])('honors an earliest-refresh time encoded as %s', async format => {
   const f = await setup()
-  const earliest = Date.now() + 4000000
+  const earliest = f.network.now() + 4000000
   f.setEarliest(format === 'iso' ? new Date(earliest).toISOString() : earliest / 1000)
   await f.login()
   const connection = (await f.auth.connection())!
@@ -73,7 +73,10 @@ it.each(['iso', 'seconds'])('honors an earliest-refresh time encoded as %s', asy
   await f.auth.usable(connection.epoch, new AbortController().signal)
   expect(f.refreshes()).toBe(0)
   f.advance(200000)
-  await expect(f.auth.usable(connection.epoch, new AbortController().signal)).rejects.toMatchObject({ code: 'CODEX_PLAN_REFRESH_NOT_READY' })
+  await expect(f.auth.usable(connection.epoch, new AbortController().signal)).rejects.toMatchObject({
+    code: 'CODEX_PLAN_REFRESH_NOT_READY',
+    failure: { code: 'CODEX_PLAN_REFRESH_NOT_READY', providerRetryAfterMs: earliest - f.network.now() },
+  })
   expect(f.refreshes()).toBe(0)
   expect(await f.auth.connection()).toBeDefined()
 })

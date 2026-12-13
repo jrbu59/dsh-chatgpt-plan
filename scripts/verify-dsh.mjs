@@ -7,15 +7,20 @@ import { tmpdir } from 'node:os'
 import { resolve, join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 
-const checkout = resolve(process.argv[2] ?? '../dsh')
 const plugin = process.cwd()
-const installSource = process.argv.find(value => value.endsWith('.tgz'))
+const args = process.argv.slice(2).filter(value => value !== '--keep')
+const installSource = args.find(value => value.endsWith('.tgz'))
+const checkoutArg = args.find(value => value !== installSource)
+const desktop = !checkoutArg && !process.env.DSH_BIN && process.env.DSH_NODE_EXECUTABLE && process.env.DSH_INSTALL_DIR
+const checkout = desktop || process.env.DSH_BIN ? resolve(checkoutArg ?? plugin) : resolve(checkoutArg ?? '../dsh')
 const home = await mkdtemp(join(tmpdir(), 'dsh-chatgpt-plan-install-'))
 const profile = 'codex-plan-smoke'
-const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/KEY|SECRET|TOKEN|PASSWORD/i.test(key)))
+const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^DSH_|KEY|SECRET|TOKEN|PASSWORD/i.test(key)))
 env.DSH_HOME = home
-const executable = process.env.DSH_BIN ?? 'pnpm'
-const run = args => execFileSync(executable, [...process.env.DSH_BIN === undefined ? ['dsh'] : [], ...args], { cwd: checkout, env, encoding: 'utf8', timeout: 180000, stdio: ['ignore', 'pipe', 'pipe'] })
+if (desktop) env.ELECTRON_RUN_AS_NODE = '1'
+const executable = desktop ? process.env.DSH_NODE_EXECUTABLE : process.env.DSH_BIN ?? 'pnpm'
+const prefix = desktop ? [join(process.env.DSH_INSTALL_DIR, 'lib/bin.js')] : process.env.DSH_BIN ? [] : ['dsh']
+const run = args => execFileSync(executable, [...prefix, ...args], { cwd: checkout, env, encoding: 'utf8', timeout: 180000, stdio: ['ignore', 'pipe', 'pipe'] })
 try {
   run(['--profile', profile, '--from-default-profile', 'web', '--dump-config'])
   run(['plugin', '--profile', profile, 'add', installSource === undefined ? plugin : resolve(installSource)])

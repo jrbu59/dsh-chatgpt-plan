@@ -129,7 +129,7 @@ export class PlanAuth {
           else signal.addEventListener('abort', () => reject(signal.reason), { once: true, signal: manualController.signal })
         })
         const returned = await Promise.race([callback, pasted, cancelled])
-        if (returned.searchParams.has('error')) throw new LlmError('ChatGPT authorization was declined. You can sign in again.', 'CODEX_PLAN_CONSENT_DENIED')
+        if (returned.searchParams.has('error')) throw LlmError.fromFailure({ message: 'ChatGPT authorization was declined. You can sign in again.', code: 'CODEX_PLAN_CONSENT_DENIED' })
         const clientId = returned.searchParams.get('client_id') ?? state.registration?.clientId
         if (!clientId || clientId === 'dynamic_agent_client' || (state.registration && clientId !== state.registration.clientId)) {
           invalid('OpenAI did not return the expected client registration. Sign in again.')
@@ -185,7 +185,7 @@ export class PlanAuth {
     }
     if (!identity) invalid('ChatGPT identity is missing.')
     const scopes = token.scope?.split(/\s+/).filter(Boolean) ?? previous?.scopes ?? []
-    if (!scopes.includes(PLAN_SCOPE)) throw new LlmError('ChatGPT plan use was not authorized. Sign in and allow plan usage.', 'CODEX_PLAN_CONSENT_REQUIRED')
+    if (!scopes.includes(PLAN_SCOPE)) throw LlmError.fromFailure({ message: 'ChatGPT plan use was not authorized. Sign in and allow plan usage.', code: 'CODEX_PLAN_CONSENT_REQUIRED' })
     return {
       clientId, subject: identity.subject, ...identity.email === undefined ? {} : { email: identity.email },
       epoch: previous?.epoch ?? randomUUID(), accessToken: token.access_token, refreshToken: token.refresh_token, idToken,
@@ -205,7 +205,7 @@ export class PlanAuth {
       signal.throwIfAborted()
       const now = this.network.now()
       if (current.expiresAt <= now && (current.earliestRefreshAt ?? 0) > now) {
-        throw new LlmError('ChatGPT has not permitted token refresh yet. Wait before trying again.', 'CODEX_PLAN_REFRESH_NOT_READY', { providerRetryAfterMs: current.earliestRefreshAt! - now })
+        throw LlmError.fromFailure({ message: 'ChatGPT has not permitted token refresh yet. Wait before trying again.', code: 'CODEX_PLAN_REFRESH_NOT_READY', providerRetryAfterMs: current.earliestRefreshAt! - now })
       }
       if (current.expiresAt > now + this.options.refreshMarginMs || (current.expiresAt > now && (current.earliestRefreshAt ?? 0) > now)) {
         result = current; return undefined

@@ -32,7 +32,7 @@ export class PlanRuntime {
   /** Start login and return when its authorization URL is available. */
   async begin(): Promise<AccountStatus> {
     this.work.signal()
-    if (this.pending) throw new LlmError('A ChatGPT sign-in is already in progress.', 'CODEX_PLAN_LOGIN_IN_PROGRESS')
+    if (this.pending) throw LlmError.fromFailure({ message: 'A ChatGPT sign-in is already in progress.', code: 'CODEX_PLAN_LOGIN_IN_PROGRESS' })
     this.error = undefined
     let ready!: () => void
     const announced = new Promise<void>(resolve => { ready = resolve })
@@ -67,7 +67,7 @@ export class PlanRuntime {
 
   /** Finish the pending loopback flow from the full browser redirect URL. */
   async submit(value: string): Promise<AccountStatus> {
-    if (typeof value !== 'string' || value.length > 16384 || !this.submitCallback) throw new LlmError('There is no pending ChatGPT callback to submit.', 'CODEX_PLAN_NO_LOGIN')
+    if (typeof value !== 'string' || value.length > 16384 || !this.submitCallback) throw LlmError.fromFailure({ message: 'There is no pending ChatGPT callback to submit.', code: 'CODEX_PLAN_NO_LOGIN' })
     this.submitCallback(value)
     await this.pending
     return this.status()

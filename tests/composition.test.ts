@@ -1,12 +1,12 @@
 /** Exercise the published package entry through the actual Cordis Loader. */
-import { mkdtemp, writeFile, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, expect, it, vi } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import Loader, { type ModuleLoaderV2 } from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
+import Include, { parseEntryYaml } from '@deepseek-ai/cordis-plugin-include'
 import { BlockAssembler, createUserMessage } from '@deepseek-ai/dsh-llm'
 import { remoteMethods } from '@deepseek-ai/dsh-typert-protocol'
 import type { PlanController } from '../src/controller.ts'
@@ -22,7 +22,10 @@ it('loads a real cordis.yml, serves a model request, and removes all registratio
   const directory = await mkdtemp(join(tmpdir(), 'codex-plan-loader-'))
   cleanup.push(() => rm(directory, { recursive: true, force: true }))
   const path = join(directory, 'cordis.yml')
-  await writeFile(path, `- id: llm\n  name: '@deepseek-ai/dsh-llm'\n- id: credentials\n  name: '@deepseek-ai/dsh-credentials-local'\n  config:\n    path: ${JSON.stringify(join(directory, 'credentials.yaml'))}\n    watch: false\n- id: authorization\n  name: '@deepseek-ai/dsh-authorization'\n- id: codex-plan\n  name: dsh-chatgpt-plan\n  config:\n    callbackPort: 0\n`)
+  await writeFile(path, `- id: llm\n  name: '@deepseek-ai/dsh-llm'\n- id: credentials\n  name: '@deepseek-ai/dsh-credentials-local'\n  disabled: true\n  config:\n    path: ${JSON.stringify(join(directory, 'credentials.yaml'))}\n    watch: false\n- id: authorization\n  name: '@deepseek-ai/dsh-authorization'\n  disabled: true\n`)
+  const manifestUrl = new URL('../package.json', import.meta.url)
+  const manifest = JSON.parse(await readFile(manifestUrl, 'utf8'))
+  const patches = parseEntryYaml(await readFile(new URL(manifest.dsh.bundle.patch, manifestUrl), 'utf8'))
   const requests: { body: unknown; authorization: string | null }[] = []
   vi.stubGlobal('fetch', wireFetch(textEvents, requests))
   const ctx = new Context(); cleanup.push(() => ctx.fiber.dispose())
@@ -32,7 +35,7 @@ it('loads a real cordis.yml, serves a model request, and removes all registratio
   const unsupported = (): never => { throw new Error('Unexpected module-loader operation') }
   const internal: ModuleLoaderV2 = { version: 'v2', loadCache: new Map(), import: specifier => import(specifier), register: unsupported, getOrCreateModuleJob: unsupported, resolveSync: unsupported, load: unsupported }
   ctx.loader.internal = internal
-  await ctx.loader.create({ name: 'cordis:include', config: { path: pathToFileURL(path).href } })
+  await ctx.loader.create({ name: 'cordis:include', config: { path: pathToFileURL(path).href, patches } })
   await ctx.loader.await()
   expect(ctx.llm.listProviders()).toContainEqual({ id: 'codex-plan', name: 'ChatGPT plan' })
   const entry = [...ctx.loader.entries()].find(entry => entry.options.id === 'codex-plan')!

@@ -104,7 +104,7 @@ it('rejects a response that contradicts already completed visible output', async
 it('retires an API-rejected session without falling back to ambient API keys', async () => {
   const f = await setup()
   const adapter = new PlanAdapter(f.auth, options, async () => new Response('{}', { status: 401 }))
-  await expect(adapter.listModels('codex-plan')).rejects.toMatchObject({ code: 'CODEX_PLAN_SIGN_IN_REQUIRED' })
+  await expect(adapter.listModels('codex-plan')).rejects.toMatchObject({ code: 'CODEX_PLAN_SIGN_IN_REQUIRED', failure: { code: 'CODEX_PLAN_SIGN_IN_REQUIRED', status: 401 } })
   expect(await f.auth.connection()).toBeUndefined()
   await adapter.work.close()
 })

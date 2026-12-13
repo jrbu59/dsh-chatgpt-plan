@@ -4,7 +4,7 @@ import type {} from '@deepseek-ai/dsh-api-gateway/client'
 import type {} from '@deepseek-ai/dsh-client-ui-settings-models/client'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
-import { Button, Input } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button, Input } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { useEffect, useState, type ChangeEvent } from 'react'
 import { contribution } from './remote.ts'
 import { en, zh, type Key } from './locales.ts'
@@ -20,7 +20,7 @@ interface Remote {
 }
 interface Operations { call(method: 'status' | 'begin' | 'cancel' | 'logout'): Promise<AccountStatus>; submit(value: string): Promise<AccountStatus> }
 interface Props { operations: Operations; t(key: Key): string }
-declare module '@deepseek-ai/dsh-client-ui-slots' { interface LocaleNamespaceMap { 'codex-plan': Key } }
+declare module '@deepseek-ai/dsh-client-ui-slots/client' { interface LocaleNamespaceMap { 'codex-plan': Key } }
 
 export const inject = ['slots', 'locale', 'remote']
 

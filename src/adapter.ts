@@ -7,7 +7,7 @@ import type { PlanAuth, Connection } from './auth.ts'
 import { RESOURCE } from './auth.ts'
 import type { Options } from './types.ts'
 import { Work } from './work.ts'
-import { providerError } from './errors.ts'
+import { invalid, providerError } from './errors.ts'
 import { effortSchema, requestBody } from './messages.ts'
 import { Translator } from './stream.ts'
 
@@ -51,7 +51,7 @@ export class PlanAdapter extends LlmAdapter {
         throw providerError('', response.status)
       }
       const value = catalogSchema.safeParse(await response.json())
-      if (!value.success) throw new LlmError('ChatGPT returned an invalid model catalog.', 'CODEX_PLAN_INVALID_DATA')
+      if (!value.success) invalid('ChatGPT returned an invalid model catalog.')
       return value.data.models.filter(m => m.visibility === undefined || m.visibility === 'list')
     }, signal)
   }
@@ -64,7 +64,7 @@ export class PlanAdapter extends LlmAdapter {
 
   private async describe(provider: string, model: string, connection: Connection, signal?: AbortSignal): Promise<LlmResolvedModelInfo> {
     const item = (await this.catalog(connection, signal)).find(m => m.slug === model)
-    if (!item) throw new LlmError('The selected model is absent from this ChatGPT account catalog. Refresh the model selection.', 'CODEX_PLAN_MODEL_UNAVAILABLE')
+    if (!item) throw LlmError.fromFailure({ message: 'The selected model is absent from this ChatGPT account catalog. Refresh the model selection.', code: 'CODEX_PLAN_MODEL_UNAVAILABLE' })
     const capacity = (Object.hasOwn(this.options.modelContextWindows, model) ? this.options.modelContextWindows[model] : undefined) ?? item.context_window
     const efforts = item.supported_reasoning_levels?.filter(level => effortSchema.safeParse(level.effort).success)
     return {
@@ -114,12 +114,12 @@ export class PlanAdapter extends LlmAdapter {
     } catch (error) {
       yield* translator.close()
       if (error instanceof LlmError) throw error
-      if (signal.aborted) throw new LlmError('The ChatGPT request was cancelled or timed out; plan usage may have occurred.', 'CODEX_PLAN_CANCELLED')
+      if (signal.aborted) throw LlmError.fromFailure({ message: 'The ChatGPT request was cancelled or timed out; plan usage may have occurred.', code: 'CODEX_PLAN_CANCELLED' })
       if (error instanceof OpenAI.APIError) {
         if (error.status === 401) await this.auth.invalidate(captured.epoch)
         throw providerError(typeof error.code === 'string' ? error.code : '', error.status)
       }
-      throw new LlmError('The ChatGPT connection ended unexpectedly; plan usage may have occurred.', 'CODEX_PLAN_TRANSPORT')
+      throw LlmError.fromFailure({ message: 'The ChatGPT connection ended unexpectedly; plan usage may have occurred.', code: 'CODEX_PLAN_TRANSPORT' })
     } finally {
       if (stream && 'controller' in stream) stream.controller.abort()
       release()
