@@ -35,7 +35,7 @@ Available models in the model picker. The list depends on your account and may c
 
 ### Requirements and installation
 
-Use DSH **0.3.0-rc.1**. Desktop includes its runtime; the CLI requires Node.js `^24.22.3 || >=26.13.1`. This version targets profiles based on `dsh-base`, including Web, Desktop and headless; other DSH versions are rejected by its compatibility declaration. You need a ChatGPT account eligible for SIWC plan usage, with plan usage granted during authorization. Browser sign-in and model discovery have been verified with a real account. Real-account inference remains unverified.
+Use DSH **0.3.0-rc.1**. Desktop includes its runtime; the CLI requires Node.js `^24.22.3 || >=26.13.1`. This version targets profiles based on `dsh-base`, including Web, Desktop and headless; other DSH versions are rejected by its compatibility declaration. You need a ChatGPT account eligible for SIWC plan usage, with plan usage granted during authorization. Browser sign-in and model discovery have been verified with a real account. On macOS with DSH 0.3.0-rc.1, a minimal real-account request through the plugin adapter using `gpt-6.2-sol` completed successfully.
 
 Download the prebuilt package from [GitHub Releases](https://github.com/yossi-lee/dsh-chatgpt-plan/releases/tag/v0.1.5) and install it without a build step:
 
@@ -88,7 +88,7 @@ Override the `codex-plan` row in your profile's `cordis.patch.yml`. DSH applies 
 | `refreshMarginMs` | `180000` | Refresh before expiry, respecting an issued earliest-refresh time. |
 | `revocationRetries` | `1` | Additional revocation attempts after a network error or server failure. |
 | `revocationRetryDelayMs` | `250` | Initial exponential-backoff delay for revocation. |
-| `callbackPort` | `1455` | Loopback listener port; `0` selects an available port. |
+| `callbackPort` | `0` | Select an available loopback port to avoid competing with Codex or other sign-in listeners; a fixed port may also be specified. |
 | `modelContextWindows` | `{}` | Explicit per-model context limits when needed; otherwise use catalog metadata. |
 
 Endpoints, OAuth scopes and the provider ID follow this plugin's fixed protocol implementation. Tokens never belong in configuration. If a credentials document is corrupt, the plugin refuses to overwrite it; repair or remove its `codex-plan/connection` record before signing in again.
@@ -146,8 +146,8 @@ Unchanged history retains its native item order, phase and encrypted reasoning. 
 - One account registration per credential store; multi-account selection and workspace switching are not implemented.
 - Text input and DSH function tools are supported. The adapter advertises text-only input so DSH projects attachments; native image/file input and hosted tools are not exposed.
 - Model availability comes from the account catalog. Reasoning choices are limited to efforts also supported by the installed Responses SDK; extra server-advertised efforts do not invalidate a model. Unknown or unavailable models are refused. Catalog metadata can be incomplete; context overrides are explicit.
-- Web installation and keyless headless execution are verified on macOS. Desktop-native behavior, Windows ACL protection and real-account inference remain unverified.
-- The callback listener must bind its configured loopback port. A busy default port fails visibly; configure another port or `0`.
+- Web installation and keyless headless execution are verified on macOS. A minimal real-account inference request through the plugin adapter is also verified. Broader Desktop-native behavior and Windows ACL protection remain unverified.
+- The callback listener selects an available loopback port by default. If an explicitly configured fixed port is busy, sign-in fails visibly; choose another port or restore `0`.
 
 ### Dev Note
 

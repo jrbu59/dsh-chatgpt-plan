@@ -36,7 +36,7 @@ kind: "package-bundle"
 
 ### 要求与安装
 
-使用 DSH **0.3.0-rc.1**。桌面版自带运行时；CLI 需要 Node.js `^24.22.3 || >=26.13.1`。本版本面向基于 `dsh-base` 的 profile，包括 Web、Desktop 和 headless；兼容声明会拒绝其他 DSH 版本。账号需要符合 OpenAI SIWC 订阅使用条件，且在授权时允许使用订阅额度。已用真实账号验证浏览器登录和模型发现，在线推理尚未验证。
+使用 DSH **0.3.0-rc.1**。桌面版自带运行时；CLI 需要 Node.js `^24.22.3 || >=26.13.1`。本版本面向基于 `dsh-base` 的 profile，包括 Web、Desktop 和 headless；兼容声明会拒绝其他 DSH 版本。账号需要符合 OpenAI SIWC 订阅使用条件，且在授权时允许使用订阅额度。已用真实账号验证浏览器登录和模型发现，并在 macOS、DSH 0.3.0-rc.1 下通过插件适配器完成 `gpt-6.2-sol` 最小在线推理。
 
 从 [GitHub Releases](https://github.com/yossi-lee/dsh-chatgpt-plan/releases/tag/v0.1.5) 下载预构建安装包，无需本地构建：
 
@@ -89,7 +89,7 @@ dsh plugin --profile web add /absolute/path/to/dsh-chatgpt-plan-0.1.5.tgz
 | `refreshMarginMs` | `180000` | 提前刷新令牌，同时遵守服务端返回的最早刷新时间。 |
 | `revocationRetries` | `1` | 网络错误或服务端失败后的额外撤销尝试次数。 |
 | `revocationRetryDelayMs` | `250` | 撤销重试的初始指数退避间隔。 |
-| `callbackPort` | `1455` | 回环监听端口；`0` 表示选择可用端口。 |
+| `callbackPort` | `0` | 自动选择可用回环端口，避免与 Codex 等应用的登录监听冲突；也可指定固定端口。 |
 | `modelContextWindows` | `{}` | 显式设置单个模型的上下文限制；未配置时采用目录元数据。 |
 
 端点、OAuth scope 和提供商 ID 由本插件的协议实现固定。不要把令牌写入配置。凭据文档损坏时，插件会拒绝覆盖；修复或移除其 `codex-plan/connection` 记录后再登录。
@@ -151,8 +151,8 @@ npm run verify:dsh -- ../dsh
 - 每个凭据存储只保留一个账号注册，尚未实现多账号选择和工作区切换。
 - 支持文本输入和 DSH function 工具。适配器声明仅接受文本，由 DSH 投影附件；不暴露原生图片、文件输入或托管工具。
 - 模型来自账号目录。推理选项仅展示安装的 Responses SDK 同样支持的等级；服务端新增等级不会使模型失效。未知或不可用模型会被拒绝。目录元数据可能不完整，上下文覆盖需要显式配置。
-- 已在 macOS 验证 Web 安装和无密钥 headless 执行。Desktop 原生行为、Windows ACL 保护和真实账号推理尚未验证。
-- 回调监听必须能绑定配置的回环端口。默认端口占用时会明确失败；可改用其他端口或 `0`。
+- 已在 macOS 验证 Web 安装和无密钥 headless 执行。也已验证通过插件适配器发起的最小真实账号推理。更广泛的 Desktop 原生行为和 Windows ACL 保护尚未验证。
+- 回调监听默认自动选择可用回环端口。显式配置的固定端口被占用时，登录会明确失败；可改用其他端口或恢复为 `0`。
 
 ### 开发备注
 

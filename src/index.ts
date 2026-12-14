@@ -18,7 +18,7 @@ export const Config = z.object({
   refreshMarginMs: z.number().step(1).min(0).max(2147483647).default(180000),
   revocationRetries: z.number().step(1).min(0).max(5).default(1),
   revocationRetryDelayMs: z.number().step(1).min(1).max(2147483647).default(250),
-  callbackPort: z.number().step(1).min(0).max(65535).default(1455),
+  callbackPort: z.number().step(1).min(0).max(65535).default(0),
   modelContextWindows: z.dict(z.number().step(1).min(1024)).default({}),
 })
 export type Config = Options
